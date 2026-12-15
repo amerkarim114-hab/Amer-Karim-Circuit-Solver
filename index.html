@@ -1,6 +1,22 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Amer Karim Circuit Solver</title>
-<body style="font-family:sans-serif;max-width:560px;margin:2em auto;padding:0 1em">
-<h1>Amer Karim Circuit Solver</h1><p>اكتب الدائرة: + توالي، || توازي. مثال: (10+20)||30</p>
-<input id="e" value="(10+20)||30" dir="ltr" style="width:100%;font-size:1.2em"><p>الجهد V: <input id="v" value="12" size="5" dir="ltr"></p>
-<button onclick="go()">احسب</button><pre id="o" dir="ltr"></pre><small>أداة طالب غير رسمية، من إعداد Amer Karim</small>
-<script src="lib.js"></script><script>function go(){try{const r=parse(e.value),V=parseFloat(v.value);o.textContent='R = '+r.toFixed(4)+' Ω\nI = '+(V/r).toFixed(4)+' A'}catch(x){o.textContent='خطأ: '+x.message}}go()</script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim Circuit Solver</title>
+<link rel="stylesheet" href="style.css">
+<main>
+  <header>
+    <div class="hbar">
+      <h1 data-i18n="title">Amer Karim Circuit Solver</h1>
+      <button class="lang" id="langBtn" type="button">English</button>
+    </div>
+  </header>
+  <p data-i18n="help">&#x627;&#x643;&#x62A;&#x628; &#x627;&#x644;&#x62F;&#x627;&#x626;&#x631;&#x629;: + &#x62A;&#x648;&#x627;&#x644;&#x64A;&#x60C; || &#x62A;&#x648;&#x627;&#x632;&#x64A;. &#x645;&#x62B;&#x627;&#x644;: (10+20)||30</p>
+  <input id="e" value="(10+20)||30" dir="ltr" class="expr">
+  <p><span data-i18n="label.voltage">&#x627;&#x644;&#x62C;&#x647;&#x62F; V:</span> <input id="v" value="12" size="5" dir="ltr"></p>
+  <button id="calc" data-i18n="btn.calc">&#x627;&#x62D;&#x633;&#x628;</button>
+  <pre id="o" dir="ltr"></pre>
+  <small data-i18n="footer">&#x623;&#x62F;&#x627;&#x629; &#x637;&#x627;&#x644;&#x628; &#x63A;&#x64A;&#x631; &#x631;&#x633;&#x645;&#x64A;&#x629;&#x60C; &#x645;&#x646; &#x625;&#x639;&#x62F;&#x627;&#x62F; Amer Karim</small>
+</main>
+<script src="lib.js?v=2"></script>
+<script type="module" src="app.mjs?v=2"></script>
