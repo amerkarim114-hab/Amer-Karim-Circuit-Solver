@@ -1,9 +1,67 @@
-// Amer Karim Circuit Solver: equivalent resistance of series/parallel expressions, e.g. "(10+20)||30"
-function parse(s){let p=0;s=s.replace(/\s+/g,'');
- function num(){const m=/^\d+(\.\d+)?/.exec(s.slice(p));if(!m)throw new Error('expected number at '+p);p+=m[0].length;const v=parseFloat(m[0]);if(v<=0)throw new Error('resistance must be positive');return v}
- function atom(){if(s[p]==='('){p++;const v=par();if(s[p]!==')')throw new Error('missing )');p++;return v}return num()}
- function ser(){let v=atom();while(s[p]==='+'){p++;v+=atom()}return v}
- function par(){let v=ser();while(s.slice(p,p+2)==='||'){p+=2;const w=ser();v=v*w/(v+w)}return v}
- const r=par();if(p!==s.length)throw new Error('unexpected '+s[p]);return r}
-function current(V,expr){return V/parse(expr)}
-if(typeof module!=='undefined')module.exports={parse,current};
+// Amer Karim Circuit Solver: equivalent resistance of series/parallel expressions.
+// The parser returns numbers and error ids only, so the page can render either language.
+(function (root) {
+  'use strict';
+
+  function fail(code, params) {
+    var error = new Error(code);
+    error.code = code;
+    error.params = params || {};
+    throw error;
+  }
+
+  function parse(input) {
+    var s = String(input === undefined || input === null ? '' : input).replace(/\s+/g, '');
+    var p = 0;
+
+    function num() {
+      var m = /^\d+(\.\d+)?/.exec(s.slice(p));
+      if (!m) fail('ERR_EXPECTED_NUMBER', { pos: p });
+      p += m[0].length;
+      var v = parseFloat(m[0]);
+      if (v <= 0) fail('ERR_RESISTANCE_POSITIVE');
+      return v;
+    }
+
+    function atom() {
+      if (s[p] === '(') {
+        p++;
+        var v = par();
+        if (s[p] !== ')') fail('ERR_MISSING_CLOSE');
+        p++;
+        return v;
+      }
+      return num();
+    }
+
+    function ser() {
+      var v = atom();
+      while (s[p] === '+') { p++; v += atom(); }
+      return v;
+    }
+
+    function par() {
+      var v = ser();
+      while (s.slice(p, p + 2) === '||') {
+        p += 2;
+        var w = ser();
+        v = v * w / (v + w);
+      }
+      return v;
+    }
+
+    var r = par();
+    if (p !== s.length) fail('ERR_UNEXPECTED', { char: s[p] });
+    return r;
+  }
+
+  function current(volts, expr) {
+    var v = Number(volts);
+    if (!isFinite(v)) fail('ERR_EXPECTED_NUMBER', { pos: 0 });
+    return v / parse(expr);
+  }
+
+  var api = { parse: parse, current: current };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.CircuitCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
