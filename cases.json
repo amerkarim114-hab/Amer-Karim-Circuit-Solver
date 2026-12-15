@@ -1,0 +1,112 @@
+[
+  {
+    "name": "seriesThree",
+    "input": "parse 10+20+30",
+    "expected": "OK R=60.0000"
+  },
+  {
+    "name": "seriesTwo",
+    "input": "parse 10+20",
+    "expected": "OK R=30.0000"
+  },
+  {
+    "name": "parallelEqual",
+    "input": "parse 10||10",
+    "expected": "OK R=5.0000"
+  },
+  {
+    "name": "parallelFourTwelve",
+    "input": "parse 4||12",
+    "expected": "OK R=3.0000"
+  },
+  {
+    "name": "parallelThreeWay",
+    "input": "parse 2||2||2",
+    "expected": "OK R=0.6667"
+  },
+  {
+    "name": "groupInParallel",
+    "input": "parse (10+20)||30",
+    "expected": "OK R=15.0000"
+  },
+  {
+    "name": "nestedGroups",
+    "input": "parse ((1+1)||(2+2))+1",
+    "expected": "OK R=2.3333"
+  },
+  {
+    "name": "precedenceSeriesFirst",
+    "input": "parse 10+20||30",
+    "expected": "OK R=15.0000"
+  },
+  {
+    "name": "precedenceParallelFirst",
+    "input": "parse 10||20+30",
+    "expected": "OK R=8.3333"
+  },
+  {
+    "name": "spacesIgnored",
+    "input": "parse  (10 + 20) || 30 ",
+    "expected": "OK R=15.0000"
+  },
+  {
+    "name": "decimalResistance",
+    "input": "parse 0.5+0.5",
+    "expected": "OK R=1.0000"
+  },
+  {
+    "name": "currentSixOhm",
+    "input": "current 12 6",
+    "expected": "OK I=2.0000"
+  },
+  {
+    "name": "currentSeriesPair",
+    "input": "current 230 10+10",
+    "expected": "OK I=11.5000"
+  },
+  {
+    "name": "currentParallelPair",
+    "input": "current 12 4||4",
+    "expected": "OK I=6.0000"
+  },
+  {
+    "name": "errTrailingPlus",
+    "input": "parse 10+",
+    "expected": "ERROR ERR_EXPECTED_NUMBER 3"
+  },
+  {
+    "name": "errOpenGroup",
+    "input": "parse (10",
+    "expected": "ERROR ERR_MISSING_CLOSE -"
+  },
+  {
+    "name": "errStrayClose",
+    "input": "parse 10)",
+    "expected": "ERROR ERR_UNEXPECTED )"
+  },
+  {
+    "name": "errTrailingParallel",
+    "input": "parse 10||",
+    "expected": "ERROR ERR_EXPECTED_NUMBER 4"
+  },
+  {
+    "name": "errZero",
+    "input": "parse 0",
+    "expected": "ERROR ERR_RESISTANCE_POSITIVE -"
+  },
+  {
+    "name": "errZeroInSeries",
+    "input": "parse 0+10",
+    "expected": "ERROR ERR_RESISTANCE_POSITIVE -"
+  },
+  {
+    "name": "errLetters",
+    "input": "parse abc",
+    "expected": "ERROR ERR_EXPECTED_NUMBER 0"
+  },
+  {
+    "name": "errEmpty",
+    "input": "parse",
+    "expected": "ERROR ERR_EXPECTED_NUMBER 0"
+  }
+]
