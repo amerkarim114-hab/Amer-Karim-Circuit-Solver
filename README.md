@@ -1,8 +1,8 @@
 # Amer Karim - Circuit Solver
 
-Type a resistor network as an expression and get its equivalent resistance and the current at a given
-voltage. `+` is series, `||` is parallel, and brackets group a sub-network. Every answer comes from
-`lib.js`, the file the test suite runs.
+Type a resistor network as an expression and get its equivalent resistance and the current at a
+given voltage. `+` is series, `||` is parallel, and brackets group a sub-network. Every answer comes
+from `lib.js`, the file the test suite runs.
 
 Built by **Amer Karim**.
 
@@ -11,8 +11,8 @@ Built by **Amer Karim**.
 
 ## Use
 
-Open the page, type an expression such as `(10+20)||30`, set the voltage, and press احسب. Or call the
-library:
+Open the page, type an expression such as `(10+20)||30`, set the voltage, and press the calculate
+button. Or call the library:
 
 ```js
 const S = require("./lib.js");
@@ -21,6 +21,15 @@ S.parse("10||10");       // 5       parallel
 S.parse("(10+20)||30");  // 15      a group in parallel with one resistor
 S.current(12, "6");      // 2       amps through 6 ohm at 12 V
 ```
+
+## Interface language
+
+The Arabic interface is the default. The button in the header switches to English and back, and the
+choice is remembered in `localStorage` under `amer-circuit-solver-locale`. Arabic mode is right to
+left, English mode is left to right.
+
+Every visible word comes from `locales.mjs`, keyed by id, including the four error messages. The
+parser in `lib.js` never holds prose: it returns a number, or throws with an `id` and its parameters.
 
 ## Grammar and precedence
 
@@ -35,44 +44,72 @@ override that. Whitespace is ignored.
 
 ## Worked examples the tests assert
 
-- `10+20+30` = **60 Ω**
-- `10||10` = **5 Ω**, and `4||12` = **3 Ω**
-- `2||2||2` = **0.6667 Ω** (parallel applied left to right)
-- `(10+20)||30` = **15 Ω**
-- `((1+1)||(2+2))+1` = **2.3333 Ω**
-- `10+20||30` = **15 Ω** and `10||20+30` = **8.3333 Ω**, pinning the precedence
-- `12 V` across `6 Ω` = **2 A**; `230 V` across `10+10` = **11.5 A**
+- `10+20+30` = **60 ohm**
+- `10||10` = **5 ohm**, and `4||12` = **3 ohm**
+- `2||2||2` = **0.6667 ohm** (parallel applied left to right)
+- `(10+20)||30` = **15 ohm**
+- `((1+1)||(2+2))+1` = **2.3333 ohm**
+- `10+20||30` = **15 ohm** and `10||20+30` = **8.3333 ohm**, pinning the precedence
+- `12 V` across `6 ohm` = **2 A**; `230 V` across `10+10` = **11.5 A**
 
 ## Refusals
 
-`10+`, `(10`, `10)`, `10||`, `0`, `0+10`, `abc` and the empty string all throw with a reason
-(`expected number at 3`, `missing )`, `resistance must be positive`, and so on) instead of returning a
-wrong number. Zero and negative resistances are refused rather than silently producing a short or a
-negative resistance.
+`10+`, `(10`, `10)`, `10||`, `0`, `0+10`, `abc` and the empty string are all refused with an id
+instead of returning a wrong number:
+
+| id | meaning |
+| --- | --- |
+| `ERR_EXPECTED_NUMBER` | a number was expected; the parameter is the position in the expression |
+| `ERR_RESISTANCE_POSITIVE` | zero or negative resistance |
+| `ERR_MISSING_CLOSE` | a group was opened and never closed |
+| `ERR_UNEXPECTED` | a stray character; the parameter is the character |
+
+## Files
+
+| File | Role |
+| --- | --- |
+| `index.html` | The page: expression box, voltage, result, language button |
+| `style.css` | All styling, including the single-column layout below 420px |
+| `app.mjs` | Page wiring: reads the fields, calls the parser, renders the chosen language |
+| `locales.mjs` | `LOCALES.ar` and `LOCALES.en`, the same keys in both |
+| `lib.js` | The parser and solver (browser global `CircuitCore`, or `require` in Node) |
+| `logic.py`, `logic.cpp`, `Logic.java` | The same grammar in Python, C++ and Java |
+| `cli.mjs` | The same commands as the three ports, for JavaScript |
+| `cases.json` | Shared fixtures: the expected output line for each case |
+| `verify.py` | Runs every fixture through all four languages and compares the text |
+| `test/` | `node --test` tests: the rules, and the shared fixtures |
+| `test.js` | The original quick check, kept |
+
+## Commands
+
+Each language build reads one command per line:
+
+```
+parse <expression>
+current <volts> <expression>
+```
+
+Example:
+
+```
+$ printf 'parse (10+20)||30\n' | node cli.mjs
+OK R=15.0000
+
+$ printf 'parse 10+\n' | node cli.mjs
+ERROR ERR_EXPECTED_NUMBER 3
+```
 
 ## Tests
 
 ```bash
-npm test          # node --test, 10 groups
-node test.js      # the original quick check, kept and run in CI
+node --test test/*.test.mjs   # the rules and the shared fixtures
+python3 verify.py             # the same fixtures in JS, Python, C++ and Java
+node test.js                  # the original quick check
 ```
 
-Covered: series, parallel, three-way parallel, brackets and nesting, whitespace, the precedence rule
-in both directions, current, every refusal, 300 seeded random cases checked against `a+b` and
-`ab/(a+b)`, and an invariant that an equivalent resistance is positive and never more than the sum of
-the numbers in the expression.
-
-This repo needed no bug fix in the library; three of my own expectations were wrong at first (I
-mis-added 30||30 as 20), the library was right, and the tests were corrected.
-
-## Layout
-
-```
-index.html   the page: one expression box, a voltage, the result
-lib.js       the parser and solver (browser global parse/current, or require in Node)
-test/        node:test suite against lib.js
-test.js      the original quick check, kept and run in CI
-```
+`verify.py` compiles `logic.cpp` with `-Wall -Wextra -Wpedantic -Werror` and runs `Logic.java`
+directly, so a compiler warning fails the run. Every language must print the fixture's expected line
+character for character, which is why all four use the same four-decimal writer.
 
 ## Limits
 
