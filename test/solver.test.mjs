@@ -42,14 +42,14 @@ test("current from a voltage and an expression", () => {
 });
 
 test("bad expressions are refused with a reason", () => {
-  assert.throws(() => S.parse("10+"), /expected number/);
-  assert.throws(() => S.parse("(10"), /missing \)/);
-  assert.throws(() => S.parse("10)"), /unexpected/);
-  assert.throws(() => S.parse("abc"), /expected number/);
-  assert.throws(() => S.parse("0"), /must be positive/);
-  assert.throws(() => S.parse("0+10"), /must be positive/);
-  assert.throws(() => S.parse("10||"), /expected number/);
-  assert.throws(() => S.parse(""), /expected number/);
+  assert.throws(() => S.parse("10+"), { code: "ERR_EXPECTED_NUMBER" });
+  assert.throws(() => S.parse("(10"), { code: "ERR_MISSING_CLOSE" });
+  assert.throws(() => S.parse("10)"), { code: "ERR_UNEXPECTED" });
+  assert.throws(() => S.parse("abc"), { code: "ERR_EXPECTED_NUMBER" });
+  assert.throws(() => S.parse("0"), { code: "ERR_RESISTANCE_POSITIVE" });
+  assert.throws(() => S.parse("0+10"), { code: "ERR_RESISTANCE_POSITIVE" });
+  assert.throws(() => S.parse("10||"), { code: "ERR_EXPECTED_NUMBER" });
+  assert.throws(() => S.parse(""), { code: "ERR_EXPECTED_NUMBER" });
 });
 
 test("random series and parallel cases agree with the formulas", () => {
