@@ -36,7 +36,7 @@ function run() {
   try {
     const r = CORE.parse($('e').value);
     const volts = Number($('v').value);
-    if (!isFinite(volts)) throw Object.assign(new Error('ERR_EXPECTED_NUMBER'), { code: 'ERR_EXPECTED_NUMBER', params: { pos: 0 } });
+    if (!$('v').value.trim() || !Number.isFinite(volts) || !Number.isFinite(volts / r)) throw Object.assign(new Error('ERR_EXPECTED_NUMBER'), { code: 'ERR_EXPECTED_NUMBER', params: { pos: 0 } });
     out.textContent = 'R = ' + r.toFixed(4) + ' ' + OHM + '\nI = ' + (volts / r).toFixed(4) + ' A';
   } catch (error) {
     const code = error && error.code ? error.code : 'ERR_UNEXPECTED';
