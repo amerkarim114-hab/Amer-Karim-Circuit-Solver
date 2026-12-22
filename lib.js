@@ -19,7 +19,7 @@
       if (!m) fail('ERR_EXPECTED_NUMBER', { pos: p });
       p += m[0].length;
       var v = parseFloat(m[0]);
-      if (v <= 0) fail('ERR_RESISTANCE_POSITIVE');
+      if (!isFinite(v) || v <= 0) fail('ERR_RESISTANCE_POSITIVE');
       return v;
     }
 
@@ -45,12 +45,14 @@
       while (s.slice(p, p + 2) === '||') {
         p += 2;
         var w = ser();
-        v = v * w / (v + w);
+        var lo = Math.min(v, w), hi = Math.max(v, w);
+        v = lo / (1 + lo / hi);
       }
       return v;
     }
 
     var r = par();
+    if (!isFinite(r) || r <= 0) fail('ERR_RESISTANCE_POSITIVE');
     if (p !== s.length) fail('ERR_UNEXPECTED', { char: s[p] });
     return r;
   }
@@ -58,7 +60,9 @@
   function current(volts, expr) {
     var v = Number(volts);
     if (!isFinite(v)) fail('ERR_EXPECTED_NUMBER', { pos: 0 });
-    return v / parse(expr);
+    var result = v / parse(expr);
+    if (!isFinite(result)) fail('ERR_EXPECTED_NUMBER', { pos: 0 });
+    return result;
   }
 
   var api = { parse: parse, current: current };
